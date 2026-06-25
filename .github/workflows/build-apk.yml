@@ -1,0 +1,50 @@
+name: Build APK
+
+# Builds the debug APK in the cloud so your laptop never has to.
+# Download the result from the run's "Artifacts" section, then:
+#   adb install -r app-debug.apk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files
+        # Fills in the android/ folder without touching our lib/ or pubspec.yaml
+        # (flutter create only creates missing files; it never overwrites yours).
+        run: flutter create --platforms=android --project-name habit_home_tracker .
+
+      - name: Patch AndroidManifest with permissions
+        run: python3 tool/patch_manifest.py
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
