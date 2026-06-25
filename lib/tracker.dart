@@ -67,7 +67,7 @@ class HomeTracker extends ChangeNotifier {
     if (home == null) return;
 
     final settings = AndroidSettings(
-      accuracy: LocationAccuracy.balanced,
+      accuracy: LocationAccuracy.medium,
       distanceFilter: 20,
       foregroundNotificationConfig: const ForegroundNotificationConfig(
         notificationTitle: 'Habit Home Tracker',
@@ -90,7 +90,7 @@ class HomeTracker extends ChangeNotifier {
   Future<bool> _currentlyHome(HomeLocation home) async {
     final pos = await Geolocator.getCurrentPosition(
       locationSettings:
-          const LocationSettings(accuracy: LocationAccuracy.balanced),
+          const LocationSettings(accuracy: LocationAccuracy.medium),
     );
     _lastPosition = pos;
     return _distanceHome(pos, home) <= home.radius;
